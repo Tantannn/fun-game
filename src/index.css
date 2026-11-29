@@ -1,0 +1,42 @@
+:root {
+  --c-bg: #0d0718;
+  --c-ink: #1a0f2e;
+  --c-panel: rgba(18, 9, 36, 0.86);
+  --c-panel-edge: #ffd75e;
+  --c-text: #f6f0ff;
+  --c-muted: #b9a8dc;
+  --c-gold: #ffd75e;
+  --c-gold-dark: #c08a2a;
+  --c-heaven: #fff6c8;
+  --c-danger: #ff6b8a;
+  --font-pixel: 'Press Start 2P', ui-monospace, monospace;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-pixel);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+#root {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
