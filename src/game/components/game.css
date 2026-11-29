@@ -13,6 +13,10 @@
   image-rendering: pixelated;
 }
 
+.pixel-icon {
+  image-rendering: pixelated;
+}
+
 /* HUD */
 .hud {
   position: absolute;

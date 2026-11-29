@@ -1,6 +1,6 @@
 import { t } from '@/i18n'
 import { GOAL_ROWS, MAX_FEATHERS, MAX_HEARTS } from '@/game/constants'
-import { FEATHER, FEATHER_EMPTY, HEART, HEART_EMPTY } from '@/game/render/spriteData'
+import { ICONS } from '@/game/render/sprites'
 import type { Hud as HudState } from '@/game/types'
 import { PixelIcon } from './PixelIcon'
 
@@ -13,7 +13,7 @@ export const Hud = ({ hud, onPause, onMute, onReset }: Props) => (
     <div className="hud-row">
       <div className="hud-icons" aria-label={`${t.hearts}: ${hud.hearts}`} role="img">
         {range(MAX_HEARTS).map((i) => (
-          <PixelIcon key={i} sprite={i < hud.hearts ? HEART : HEART_EMPTY} />
+          <PixelIcon key={i} icon={i < hud.hearts ? ICONS.heart : ICONS.heartEmpty} />
         ))}
       </div>
       <div className="hud-score">{hud.score}</div>
@@ -21,7 +21,7 @@ export const Hud = ({ hud, onPause, onMute, onReset }: Props) => (
     <div className="hud-row">
       <div className="hud-icons" aria-label={`${t.feathers}: ${hud.feathers}`} role="img">
         {range(MAX_FEATHERS).map((i) => (
-          <PixelIcon key={i} sprite={i < hud.feathers ? FEATHER : FEATHER_EMPTY} />
+          <PixelIcon key={i} icon={i < hud.feathers ? ICONS.feather : ICONS.featherEmpty} />
         ))}
       </div>
       <div className="hud-height">

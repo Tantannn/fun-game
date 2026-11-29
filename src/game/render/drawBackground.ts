@@ -2,8 +2,7 @@ import { clamp, hexToRgb, lerp } from '@/core'
 import { CELL, GOAL_ROWS, VIEW_H, VIEW_W, WELL_W, WELL_X } from '@/game/constants'
 import { COLORS, SKY_STOPS } from '@/game/palette'
 import { drawPixelText } from './pixelFont'
-import { CLOUD } from './spriteData'
-import { spriteCanvas } from './sprites'
+import { cloudSprite } from './sprites'
 
 const BANDS = 16
 const BAND_H = VIEW_H / BANDS
@@ -55,7 +54,7 @@ const drawStars = (ctx: CanvasRenderingContext2D, cam: number, progress: number,
 }
 
 const drawClouds = (ctx: CanvasRenderingContext2D, cam: number, progress: number, time: number) => {
-  const sprite = spriteCanvas('cloud', CLOUD)
+  const sprite = cloudSprite()
   const par = cam * 0.4
   const gap = 64
   ctx.globalAlpha = clamp(0.2 + progress * 1.2, 0.2, 0.9)
@@ -119,7 +118,7 @@ const drawGate = (ctx: CanvasRenderingContext2D, cam: number, time: number) => {
   ctx.fillRect(WELL_X + 40, base - 78, WELL_W - 80, 3)
   ctx.fillStyle = COLORS.goldDark
   ctx.fillRect(WELL_X, base - 59, WELL_W, 1)
-  const cloud = spriteCanvas('cloud', CLOUD)
+  const cloud = cloudSprite()
   for (let x = WELL_X - 16; x < WELL_X + WELL_W; x += 20) ctx.drawImage(cloud, x, base - 4)
 }
 

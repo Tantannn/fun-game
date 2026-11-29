@@ -6,8 +6,7 @@ import { pieceWidth } from '@/game/logic/pieces'
 import type { FallingPiece } from '@/game/types'
 import { BLOCK_COLORS, COLORS } from '@/game/palette'
 import { drawPixelText, textWidth } from './pixelFont'
-import { ANGEL_FRAMES } from './spriteData'
-import { blockTile, spriteCanvas } from './sprites'
+import { angelSprite, blockTile, type AngelFrame } from './sprites'
 
 /** World y (up) → screen y (down) of the top edge of something `h` tall. */
 const toScreen = (y: number, h: number, cam: number) => Math.round(VIEW_H - (y + h - cam))
@@ -79,20 +78,18 @@ const drawGustArrow = (ctx: CanvasRenderingContext2D, p: FallingPiece, dir: 1 | 
   for (let i = 0; i < 3; i++) ctx.fillRect(x + (dir === 1 ? i : -i), y - 2 + i, 1, 5 - i * 2)
 }
 
-const pickFrame = (w: World) => {
+const pickFrame = (w: World): AngelFrame => {
   const p = w.player
-  if (!p.onGround) return p.vy > 0 ? ANGEL_FRAMES.jump : ANGEL_FRAMES.fall
-  if (Math.abs(p.vx) > 10) return Math.floor(p.anim * 10) % 2 ? ANGEL_FRAMES.runA : ANGEL_FRAMES.runB
-  return Math.floor(p.anim * 2.5) % 2 ? ANGEL_FRAMES.idleA : ANGEL_FRAMES.idleB
+  if (!p.onGround) return p.vy > 0 ? 'jump' : 'fall'
+  if (Math.abs(p.vx) > 10) return Math.floor(p.anim * 10) % 2 ? 'runA' : 'runB'
+  return Math.floor(p.anim * 2.5) % 2 ? 'idleA' : 'idleB'
 }
 
 const drawPlayer = (ctx: CanvasRenderingContext2D, w: World, cam: number) => {
   const p = w.player
   if (w.ending === 'death') return
   if (p.invuln > 0 && Math.floor(p.invuln * 12) % 2 === 0) return
-  const frame = pickFrame(w)
-  const key = Object.entries(ANGEL_FRAMES).find(([, f]) => f === frame)?.[0] ?? 'idleA'
-  const sprite = spriteCanvas(`angel-${key}`, frame)
+  const sprite = angelSprite(pickFrame(w))
   const x = WELL_X + Math.round(p.x + PLAYER.w / 2)
   const y = toScreen(p.y, sprite.height, cam) + 1
   ctx.save()

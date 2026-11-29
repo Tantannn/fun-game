@@ -1,58 +1,60 @@
 import { CELL } from '@/game/constants'
-import { BLOCK_COLORS } from '@/game/palette'
-import type { SpriteData } from './spriteData'
+import angelUrl from './art/angel.png'
+import blocksUrl from './art/blocks.png'
+import cloudUrl from './art/cloud.png'
+import featherEmptyUrl from './art/feather-empty.png'
+import featherUrl from './art/feather.png'
+import heartEmptyUrl from './art/heart-empty.png'
+import heartUrl from './art/heart.png'
 
-const cache = new Map<string, HTMLCanvasElement>()
+/** Order of the frames in angel.png, left to right, each ANGEL_W wide. */
+export const ANGEL_FRAMES = ['idleA', 'idleB', 'runA', 'runB', 'jump', 'fall'] as const
+export type AngelFrame = (typeof ANGEL_FRAMES)[number]
+const ANGEL_W = 12
 
-const makeCanvas = (w: number, h: number) => {
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  return c
+/** HUD icons are plain <img>s; w/h are the PNG's pixel size. */
+export type Icon = { src: string; w: number; h: number }
+export const ICONS = {
+  heart: { src: heartUrl, w: 7, h: 6 },
+  heartEmpty: { src: heartEmptyUrl, w: 7, h: 6 },
+  feather: { src: featherUrl, w: 7, h: 7 },
+  featherEmpty: { src: featherEmptyUrl, w: 7, h: 7 },
+} satisfies Record<string, Icon>
+
+type Art = { angel: HTMLCanvasElement[]; blocks: HTMLCanvasElement[]; cloud: HTMLImageElement; feather: HTMLImageElement }
+let art: Art | null = null
+
+const loadImage = (src: string) =>
+  new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => resolve(img)
+    img.onerror = () => reject(new Error(`Failed to load ${src}`))
+    img.src = src
+  })
+
+/** Cuts a horizontal strip into equal-width frames. */
+const slice = (sheet: HTMLImageElement, w: number) =>
+  Array.from({ length: sheet.width / w }, (_, k) => {
+    const c = document.createElement('canvas')
+    c.width = w
+    c.height = sheet.height
+    ;(c.getContext('2d') as CanvasRenderingContext2D).drawImage(sheet, k * w, 0, w, sheet.height, 0, 0, w, sheet.height)
+    return c
+  })
+
+/** Must resolve before the first frame is drawn. */
+export const loadArt = async () => {
+  const [angel, blocks, cloud, feather] = await Promise.all([angelUrl, blocksUrl, cloudUrl, featherUrl].map(loadImage))
+  art = { angel: slice(angel, ANGEL_W), blocks: slice(blocks, CELL), cloud, feather }
 }
 
-export const spriteCanvas = (key: string, data: SpriteData) => {
-  const hit = cache.get(key)
-  if (hit) return hit
-  const c = makeCanvas(data.rows[0].length, data.rows.length)
-  const ctx = c.getContext('2d') as CanvasRenderingContext2D
-  data.rows.forEach((row, y) =>
-    [...row].forEach((ch, x) => {
-      const color = data.palette[ch]
-      if (!color) return
-      ctx.fillStyle = color
-      ctx.fillRect(x, y, 1, 1)
-    }),
-  )
-  cache.set(key, c)
-  return c
+const loaded = () => {
+  if (!art) throw new Error('loadArt() must finish before drawing')
+  return art
 }
 
-// Marble-ish veins, same for every color so the stack reads as one material.
-const VEIN = [
-  [3, 3], [4, 4], [5, 4], [6, 5], [8, 7], [3, 8], [4, 8],
-] as const
-
-export const blockTile = (color: number) => {
-  const key = `block${color}`
-  const hit = cache.get(key)
-  if (hit) return hit
-  const col = BLOCK_COLORS[color]
-  const c = makeCanvas(CELL, CELL)
-  const ctx = c.getContext('2d') as CanvasRenderingContext2D
-  const n = CELL
-  ctx.fillStyle = '#2b1d3f'
-  ctx.fillRect(0, 0, n, n)
-  ctx.fillStyle = col.dark
-  ctx.fillRect(1, 1, n - 2, n - 2)
-  ctx.fillStyle = col.base
-  ctx.fillRect(1, 1, n - 3, n - 3)
-  ctx.fillStyle = col.light
-  ctx.fillRect(1, 1, n - 3, 1)
-  ctx.fillRect(1, 1, 1, n - 3)
-  ctx.fillRect(n - 4, 3, 1, 1)
-  ctx.fillStyle = col.dark
-  VEIN.forEach(([x, y]) => ctx.fillRect(x, y, 1, 1))
-  cache.set(key, c)
-  return c
-}
+export const angelSprite = (frame: AngelFrame) => loaded().angel[ANGEL_FRAMES.indexOf(frame)]
+/** color is a piece kind 1..7, matching the tiles in blocks.png left to right. */
+export const blockTile = (color: number) => loaded().blocks[color - 1]
+export const cloudSprite = () => loaded().cloud
+export const featherSprite = () => loaded().feather
